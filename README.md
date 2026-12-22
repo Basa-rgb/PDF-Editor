@@ -17,6 +17,7 @@ A lightweight, web-based PDF editor built using the MERN stack. The project aims
 - **Delete PDF Pages** – Remove a selected page from a PDF.
 - **Compress PDF** – Apply basic PDF optimization.
 - **PDF to JPG** – Convert PDF pages into JPG images and download them as a ZIP archive.
+- **JPG to PDF** – Combine uploaded JPG images into a PDF, with one image per page.
 
 ## Technology Stack
 
@@ -152,6 +153,7 @@ http://localhost:3000/api/pdf
 | POST | `/delete-pages` | Delete a PDF page |
 | POST | `/compress` | Compress PDF |
 | POST | `/pdf-to-jpg` | Convert PDF to JPG |
+| POST | `/jpg-to-pdf` | Convert JPG images to PDF |
 
 ### File Upload Fields
 
@@ -164,12 +166,53 @@ http://localhost:3000/api/pdf
 | `/delete-pages` | `pdf` |
 | `/compress` | `pdf` |
 | `/pdf-to-jpg` | `pdf` |
+| `/jpg-to-pdf` | `images` (multiple JPG files; up to 10) |
 
 Additional text fields:
 
 - Split: `startPage`, `endPage`
 - Rotate: `pageNumber`, `rotation`
 - Delete pages: `page`
+
+### JPG to PDF
+
+Send one or more JPG images as `multipart/form-data` using the `images` field:
+
+```http
+POST /api/pdf/jpg-to-pdf
+Content-Type: multipart/form-data
+
+images: <first JPG image>
+images: <another JPG image>
+```
+
+The controller embeds each image into a new PDF page sized to the image dimensions. The response is a downloadable PDF, not JSON:
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/pdf
+Content-Disposition: attachment; filename="converted.pdf"
+```
+
+If no images are uploaded, the controller returns:
+
+```json
+{
+  "success": false,
+  "message": "Please upload at least one JPG image"
+}
+```
+
+If conversion fails, it returns:
+
+```json
+{
+  "success": false,
+  "message": "Failed to convert JPG images to PDF"
+}
+```
+
+**Current implementation notes:** the shared Multer middleware accepts JPG and PNG image MIME types, but this controller uses `pdf-lib`'s `embedJpg` method. Upload JPG/JPEG images only; PNG files may pass Multer but fail during conversion and return the generic 500 error. Each image is limited to 5 MB, and the route accepts up to 10 images.
 
 ## Testing
 
@@ -187,12 +230,12 @@ For PDF processing endpoints that return files, use Postman's **Send and Downloa
 
 - PDF compression currently performs basic optimization using `pdf-lib`; it does not guarantee a smaller file size.
 - PDF to JPG conversion renders each PDF page into a JPG image.
+- JPG to PDF conversion places each uploaded JPG on its own PDF page.
 - Multiple JPG images are packaged into a ZIP archive.
 - File size, page count, and file validation limits should be enforced before production deployment.
 
 ## Future Improvements
 
-- JPG to PDF conversion.
 - PDF preview and page navigation.
 - PDF text and image editing.
 - Add text, signatures, shapes, and annotations.
