@@ -16,6 +16,7 @@ const upload = require("../middlewares/uploads");
 const { deletePDFPages } = require("../controllers/pdfDeleteController");
 const { compressPDF } = require("../controllers/pdfCompressController");
 const { pdfToJPG } = require("../controllers/pdfToJpgController");
+const { jpgToPDF } = require("../controllers/jpgToPDFController");
 
 // Upload single PDF
 router.post("/upload", upload.single("pdf"), uploadPDF);
@@ -37,6 +38,10 @@ router.post("/compress", upload.single("pdf"),compressPDF);
 
 // Convert PDF to JPG
 router.post("/pdf-to-jpg", upload.single("pdf"), pdfToJPG);
+
+
+// Convert JPG images to PDF
+router.post("/jpg-to-pdf", upload.array("images", 10), jpgToPDF);
 
 router.get("/all", getAllPDF);
 router.get("/:id", getPDFById);
