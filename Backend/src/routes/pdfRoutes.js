@@ -14,6 +14,8 @@ const { rotatePDF } = require("../controllers/pdfRotateController");
 
 const upload = require("../middlewares/uploads");
 const { deletePDFPages } = require("../controllers/pdfDeleteController");
+const { compressPDF } = require("../controllers/pdfCompressController");
+const { pdfToJPG } = require("../controllers/pdfToJpgController");
 
 // Upload single PDF
 router.post("/upload", upload.single("pdf"), uploadPDF);
@@ -29,6 +31,12 @@ router.post("/rotate", upload.single("pdf"), rotatePDF);
 
 // Delete PDF pages
 router.post("/delete-pages", upload.single("pdf"), deletePDFPages);
+
+// compress PDF 
+router.post("/compress", upload.single("pdf"),compressPDF);
+
+// Convert PDF to JPG
+router.post("/pdf-to-jpg", upload.single("pdf"), pdfToJPG);
 
 router.get("/all", getAllPDF);
 router.get("/:id", getPDFById);
