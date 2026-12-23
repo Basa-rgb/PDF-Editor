@@ -17,6 +17,7 @@ const { deletePDFPages } = require("../controllers/pdfDeleteController");
 const { compressPDF } = require("../controllers/pdfCompressController");
 const { pdfToJPG } = require("../controllers/pdfToJpgController");
 const { jpgToPDF } = require("../controllers/jpgToPDFController");
+const { watermarkPDF } = require("../controllers/waterMarkController");
 
 // Upload single PDF
 router.post("/upload", upload.single("pdf"), uploadPDF);
@@ -42,6 +43,10 @@ router.post("/pdf-to-jpg", upload.single("pdf"), pdfToJPG);
 
 // Convert JPG images to PDF
 router.post("/jpg-to-pdf", upload.array("images", 10), jpgToPDF);
+
+
+// Add watermark to PDF
+router.post("/watermark", upload.single("pdf"), watermarkPDF);
 
 router.get("/all", getAllPDF);
 router.get("/:id", getPDFById);
