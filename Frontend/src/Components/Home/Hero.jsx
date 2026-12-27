@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   FileUp,
   FileText,
@@ -7,32 +7,44 @@ import {
   ShieldCheck,
   X,
 } from "lucide-react";
-
+import axios from "axios";
 import PDFThumbnail from "../Common/PDFThumbnail";
-const Hero = () => {
+
+const Hero = ({ setUploadedPDF }) => {
   // state and useRef
   const fileInputRef = useRef(null);
   const [file, setfile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [uploadSuccess, setUploadSuccess] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
+  const [hasUploaded, sethasUploaded] = useState(false);
 
-  // function  handle change
-  const handleFileChange = (e) => {
-    // get selected file
-    const selectedFile = e.target.files[0];
+  // common file logic
+  const selectFile = (selected) => {
+    if (!selected) return;
 
-    // check whether file is selected or not
-    if (!selectedFile) return;
-
-    // validate the file types
-    if (selectedFile.type !== "application/pdf") {
-      alert("Please selected your valid PDF file.");
+    if (selected.type !== "application/pdf") {
+      alert("Please select a valid PDF file.");
       return;
     }
 
-    // store the selected file
-    setfile(selectedFile);
+    setfile(selected);
+    setUploadSuccess(false);
+    setUploadError("");
+    setUploadedPDF(null);
+    sethasUploaded(false);
   };
 
+  // function  handle change
+  const handleFileChange = (e) => {
+  //  pass the selected file.
+    selectFile(e.target.files[0]);
+
+    // Reset input so the same PDF can be selected again
+    e.target.value = "";
+  };
+  // Handle Drop
   const handleDrop = (e) => {
     // Prevent browser default behavior
     e.preventDefault();
@@ -40,21 +52,72 @@ const Hero = () => {
     // Reset dragging state
     setIsDragging(false);
 
-    // get droppable files
-    const droppedFile = e.dataTransfer.files[0];
+    if (isUploading) return;
 
-    //check file exits or not
-    if (!droppedFile) return;
+    selectFile(e.dataTransfer.files[0]);
+  };
 
-    // validate the file types
-    if (droppedFile.type !== "application/pdf") {
-      alert("Please provide your valid PDF file.");
+  // handle upload
+  const handleUpload = async () => {
+    if (isUploading) return;
+
+    if (!file) {
+      alert("Please select a PDF first.");
       return;
     }
 
-    // store file
-    setfile(droppedFile);
+    setIsUploading(true);
+    setUploadError("");
+    setUploadSuccess(false);
+
+    const formData = new FormData();
+    formData.append("pdf", file);
+
+    try {
+      const response = await axios.post(
+        "http://localhost:3000/api/pdf/upload",
+        formData,
+      );
+
+      if (response.data.success) {
+        setUploadSuccess(true);
+        setUploadedPDF(response.data.data);
+        sethasUploaded(true);
+      }
+
+    } catch (error) {
+      console.error("Upload failed:", error);
+
+      setUploadError(
+        error.response?.data?.message || "Upload failed. Please try again.",
+      );
+    } finally {
+      setIsUploading(false);
+    }
   };
+
+  // handling success msg with disapper within 5 sec
+  useEffect(() => {
+    if (!uploadSuccess) return;
+
+    const timer = setTimeout(() => {
+      setUploadSuccess(false);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [uploadSuccess]);
+
+  // handling error msg with disapper within 5 sec
+  useEffect(() => {
+    if (!uploadError) return;
+
+    const timer = setTimeout(() => {
+      setUploadError("");
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [uploadError]);
+
   return (
     <section className="px-4 py-10 sm:px-6 sm:py-16">
       <div className="mx-auto w-full max-w-4xl text-center">
@@ -88,9 +151,29 @@ const Hero = () => {
         >
           {file ? (
             <>
-           
-           
-            <PDFThumbnail file={file} />
+              <PDFThumbnail file={file} />
+              <button
+                onClick={handleUpload}
+                disabled={isUploading || hasUploaded}
+                className="mt-6 rounded-lg bg-[#E5322D] px-8 py-3 font-semibold text-white transition hover:bg-red-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {isUploading ? "Uploading..." : "Upload PDF"}
+              </button>
+
+              {/* success message */}
+              {uploadSuccess && (
+                <p className="text-sm text-green-500 mt-4 font-semibold">
+                  PDF upload successfully
+                </p>
+              )}
+
+              {/* Error meessage */}
+
+              {uploadError && (
+                <p className="mt-4 text-sm font-semibold text-red-500">
+                  {uploadError}
+                </p>
+              )}
 
               <h2 className="mt-5 max-w-full truncate text-lg font-semibold ">
                 {file.name}
@@ -101,16 +184,21 @@ const Hero = () => {
               </p>
 
               <button
+                disabled={isUploading}
                 onClick={() => {
                   setfile(null);
                   fileInputRef.current.value = "";
+                  setUploadError("");
+                  setUploadSuccess(false);
+                  setUploadedPDF(null);
+                  sethasUploaded(false);
                 }}
-                className="mt-4 cursor-pointer  bg-gray-300 px-2 py-1 transition hover:bg-red-500"
+                className="mt-4 cursor-pointer  bg-gray-300 px-2 py-1 transition hover:bg-red-500 "
               >
                 <X size={27} />
               </button>
-       
-           </> ) : (
+            </>
+          ) : (
             /* Default upload structure */
             <div>
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-[#E5322D]/25">
