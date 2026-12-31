@@ -10,15 +10,16 @@ import {
 import axios from "axios";
 import PDFThumbnail from "../Common/PDFThumbnail";
 
-const Hero = ({ setUploadedPDF }) => {
+const Hero = ({ file, setFile, uploadedPDF, setUploadedPDF }) => {
   // state and useRef
   const fileInputRef = useRef(null);
-  const [file, setfile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadSuccess, setUploadSuccess] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
-  const [hasUploaded, sethasUploaded] = useState(false);
+
+  // true if this PDF is already uploaded
+  const hasUploaded = Boolean(uploadedPDF);
 
   // common file logic
   const selectFile = (selected) => {
@@ -29,21 +30,21 @@ const Hero = ({ setUploadedPDF }) => {
       return;
     }
 
-    setfile(selected);
+    setFile(selected);
     setUploadSuccess(false);
     setUploadError("");
     setUploadedPDF(null);
-    sethasUploaded(false);
   };
 
   // function  handle change
   const handleFileChange = (e) => {
-  //  pass the selected file.
+    //  pass the selected file.
     selectFile(e.target.files[0]);
 
     // Reset input so the same PDF can be selected again
     e.target.value = "";
   };
+
   // Handle Drop
   const handleDrop = (e) => {
     // Prevent browser default behavior
@@ -82,9 +83,7 @@ const Hero = ({ setUploadedPDF }) => {
       if (response.data.success) {
         setUploadSuccess(true);
         setUploadedPDF(response.data.data);
-        sethasUploaded(true);
       }
-
     } catch (error) {
       console.error("Upload failed:", error);
 
@@ -96,7 +95,7 @@ const Hero = ({ setUploadedPDF }) => {
     }
   };
 
-  // handling success msg with disapper within 5 sec
+  // handling success msg with disapper within 3 sec
   useEffect(() => {
     if (!uploadSuccess) return;
 
@@ -107,7 +106,7 @@ const Hero = ({ setUploadedPDF }) => {
     return () => clearTimeout(timer);
   }, [uploadSuccess]);
 
-  // handling error msg with disapper within 5 sec
+  // handling error msg with disapper within 3 sec
   useEffect(() => {
     if (!uploadError) return;
 
@@ -157,7 +156,11 @@ const Hero = ({ setUploadedPDF }) => {
                 disabled={isUploading || hasUploaded}
                 className="mt-6 rounded-lg bg-[#E5322D] px-8 py-3 font-semibold text-white transition hover:bg-red-600 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
               >
-                {isUploading ? "Uploading..." : "Upload PDF"}
+                {isUploading
+                  ? "Uploading..."
+                  : hasUploaded
+                    ? "Uploaded"
+                    : "Upload PDF"}
               </button>
 
               {/* success message */}
@@ -168,7 +171,6 @@ const Hero = ({ setUploadedPDF }) => {
               )}
 
               {/* Error meessage */}
-
               {uploadError && (
                 <p className="mt-4 text-sm font-semibold text-red-500">
                   {uploadError}
@@ -186,12 +188,11 @@ const Hero = ({ setUploadedPDF }) => {
               <button
                 disabled={isUploading}
                 onClick={() => {
-                  setfile(null);
+                  setFile(null);
                   fileInputRef.current.value = "";
                   setUploadError("");
                   setUploadSuccess(false);
                   setUploadedPDF(null);
-                  sethasUploaded(false);
                 }}
                 className="mt-4 cursor-pointer  bg-gray-300 px-2 py-1 transition hover:bg-red-500 "
               >

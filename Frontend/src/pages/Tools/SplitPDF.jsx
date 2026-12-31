@@ -1,6 +1,6 @@
 import React from 'react'
 
-const Tools = () => {
+const SplitPDF = () => {
   return (
     <div>
       
@@ -8,4 +8,4 @@ const Tools = () => {
   )
 }
 
-export default Tools
+export default SplitPDF

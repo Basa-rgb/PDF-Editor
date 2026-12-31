@@ -1,4 +1,4 @@
-
+import { useNavigate } from "react-router-dom";
 import {
   Files,
   Scissors,
@@ -11,6 +11,8 @@ import {
 } from "lucide-react";
 
 const PDFTools = ({ uploadedPDF }) => {
+
+  const navigate = useNavigate();
   // Available PDF tools
   const tools = [
     {
@@ -18,48 +20,56 @@ const PDFTools = ({ uploadedPDF }) => {
       name: "Merge PDF",
       description: "Combine multiple PDF files into one.",
       icon: Files,
+      path: "/tools/merge",
     },
     {
       id: 2,
       name: "Split PDF",
       description: "Extract selected pages from a PDF.",
       icon: Scissors,
+      path: "/tools/split",
     },
     {
       id: 3,
       name: "Rotate PDF",
       description: "Rotate PDF pages to the desired direction.",
       icon: RotateCw,
+      path: "/tools/rotate",
     },
     {
       id: 4,
       name: "Delete Pages",
       description: "Remove unwanted pages from a PDF.",
       icon: FileMinus,
+      path: "/tools/delete-pages",
     },
     {
       id: 5,
       name: "Compress PDF",
       description: "Reduce the size of your PDF file.",
       icon: FileArchive,
+      path: "/tools/compress",
     },
     {
       id: 6,
       name: "PDF to JPG",
       description: "Convert PDF pages into JPG images.",
       icon: FileImage,
+      path: "/tools/pdf-to-jpg",
     },
     {
       id: 7,
       name: "JPG to PDF",
       description: "Convert JPG images into a PDF file.",
       icon: FilePlus,
+      path: "/tools/jpg-to-pdf",
     },
     {
       id: 8,
       name: "Watermark PDF",
       description: "Add a watermark to your PDF pages.",
       icon: Stamp,
+      path: "/tools/watermark",
     },
   ];
 
@@ -79,7 +89,12 @@ const PDFTools = ({ uploadedPDF }) => {
           const Icon = tool.icon;
 
           return (
-            <div key={tool.id} className="border border-gray-200 border-dashed p-6 gap-3 flex flex-col justify-center items-center cursor-pointer rounded-lg hover:border-[#E5322D] hover:shadow-lg hover:-translate-y-1 transition">
+            <div key={tool.id} className=" border-gray-400 border p-6 gap-3 flex flex-col justify-center items-center cursor-pointer rounded-lg hover:shadow-lg hover:-translate-y-1 transition"
+            onClick={()=>{
+              navigate(tool.path,{
+                state: { pdfId: uploadedPDF.id },
+              })
+            }}>
               <Icon  size={24}/>
 
               <h3 className="text-lg font-semibold">{tool.name}</h3>

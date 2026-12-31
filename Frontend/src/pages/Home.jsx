@@ -1,14 +1,16 @@
-import { useState } from "react";
 import Hero from "../Components/Home/Hero";
 import PDFTools from "../Components/Home/PDFTools";
 
-const Home = () => {
-
-   const [uploadedPDF, setUploadedPDF] = useState(null);
+const Home = ({ file, setFile, uploadedPDF, setUploadedPDF }) => {
   return (
     <>
-      <Hero  setUploadedPDF={setUploadedPDF}/>
-      <PDFTools  uploadedPDF={uploadedPDF}/>
+      <Hero
+        file={file}
+        setFile={setFile}
+        uploadedPDF={uploadedPDF}
+        setUploadedPDF={setUploadedPDF}
+      />
+      <PDFTools uploadedPDF={uploadedPDF} />
     </>
   );
 };
