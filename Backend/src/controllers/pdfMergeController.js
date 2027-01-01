@@ -1,23 +1,59 @@
 const { PDFDocument } = require("pdf-lib");
+const mongoose = require("mongoose");
+const Document = require("../models/Document");
 
-// Merge uploaded PDFs and return the result as a download.
+// Merge original PDF with additional uploaded PDFs.
 const mergePDF = async (req, res) => {
   try {
-    // Check that at least two PDF files were uploaded.
-    if (!req.files || req.files.length < 2) {
+    const { pdfId } = req.body;
+
+    // Validate original PDF ID.
+    if (!pdfId || !mongoose.Types.ObjectId.isValid(pdfId)) {
       return res.status(400).json({
         success: false,
-        message: "Please upload at least 2 PDF files",
+        message: "Valid PDF ID is required",
       });
     }
 
-    // Create a new PDF to hold the merged pages.
+    // Check additional PDFs.
+    if (!req.files || req.files.length < 1) {
+      return res.status(400).json({
+        success: false,
+        message: "Please add at least one additional PDF",
+      });
+    }
+
+    // Find original PDF in MongoDB.
+    const originalDocument = await Document.findById(pdfId);
+
+    if (!originalDocument) {
+      return res.status(404).json({
+        success: false,
+        message: "Original PDF not found",
+      });
+    }
+
+    // Retrieve original PDF from Cloudinary.
+    // Retrieve original PDF from Cloudinary.
+    const response = await fetch(originalDocument.fileUrl);
+
+    if (!response.ok) {
+      throw new Error("Failed to retrieve original PDF");
+    }
+
+    const originalBuffer = Buffer.from(await response.arrayBuffer());
+
+    // Create merged PDF.
     const mergedPDF = await PDFDocument.create();
 
-    // Copy each uploaded PDF's pages into the merged document.
-    for (const file of req.files) {
-      const pdf = await PDFDocument.load(file.buffer);
+    // Original PDF comes first.
+    const allPDFs = [originalBuffer, ...req.files.map((file) => file.buffer)];
+
+    // Copy pages from every PDF.
+    for (const buffer of allPDFs) {
+      const pdf = await PDFDocument.load(buffer);
       const pageIndexes = pdf.getPageIndices();
+
       const copiedPages = await mergedPDF.copyPages(pdf, pageIndexes);
 
       copiedPages.forEach((page) => {
@@ -25,7 +61,7 @@ const mergePDF = async (req, res) => {
       });
     }
 
-    // Save the merged PDF and send it as a downloadable response.
+    // Save merged PDF.
     const mergedBytes = await mergedPDF.save();
 
     res.setHeader("Content-Type", "application/pdf");
