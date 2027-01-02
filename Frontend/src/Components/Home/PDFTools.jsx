@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 
 const PDFTools = ({ uploadedPDF }) => {
-
   const navigate = useNavigate();
   // Available PDF tools
   const tools = [
@@ -84,22 +83,31 @@ const PDFTools = ({ uploadedPDF }) => {
       </div>
 
       {/* PDF Tools List */}
-      <div  className="w-full mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5  ">
+      <div className="w-full mx-auto max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5  ">
         {tools.map((tool) => {
           const Icon = tool.icon;
 
           return (
-            <div key={tool.id} className=" border-gray-400 border p-6 gap-3 flex flex-col justify-center items-center cursor-pointer rounded-lg hover:shadow-lg hover:-translate-y-1 transition"
-            onClick={()=>{
-              navigate(tool.path,{
-                state: { pdfId: uploadedPDF.id },
-              })
-            }}>
-              <Icon  size={24}/>
+            <div
+              key={tool.id}
+              className=" border-gray-400 border p-6 gap-3 flex flex-col justify-center items-center cursor-pointer rounded-lg hover:shadow-lg hover:-translate-y-1 transition"
+              onClick={() => {
+                navigate(tool.path, {
+                  state: {
+                    pdfId: uploadedPDF.id,
+                    fileUrl: uploadedPDF.fileUrl,
+                    originalName: uploadedPDF.originalName,
+                  },
+                });
+              }}
+            >
+              <Icon size={24} />
 
               <h3 className="text-lg font-semibold">{tool.name}</h3>
 
-              <p className="text-sm text-gray-500 text-center">{tool.description}</p>
+              <p className="text-sm text-gray-500 text-center">
+                {tool.description}
+              </p>
             </div>
           );
         })}

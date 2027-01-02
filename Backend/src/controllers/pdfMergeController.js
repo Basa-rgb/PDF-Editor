@@ -1,6 +1,7 @@
 const { PDFDocument } = require("pdf-lib");
 const mongoose = require("mongoose");
 const Document = require("../models/Document");
+const uploadToCloudinary = require("../middlewares/uploadToCloudinary");
 
 // Merge original PDF with additional uploaded PDFs.
 const mergePDF = async (req, res) => {
@@ -62,12 +63,33 @@ const mergePDF = async (req, res) => {
     }
 
     // Save merged PDF.
+    // Save merged PDF as Buffer.
     const mergedBytes = await mergedPDF.save();
+    const mergedBuffer = Buffer.from(mergedBytes);
 
-    res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", 'attachment; filename="merged.pdf"');
+    // Upload merged PDF to Cloudinary.
+    const cloudinaryFile = await uploadToCloudinary(mergedBuffer);
 
-    return res.status(200).send(Buffer.from(mergedBytes));
+    // Save merged PDF details in MongoDB.
+    const savedDocument = await Document.create({
+      originalName: `merged_${originalDocument.originalName}`,
+      fileUrl: cloudinaryFile.secure_url,
+      publicId: cloudinaryFile.public_id,
+      size: mergedBuffer.length,
+    });
+
+    // Return saved document information.
+    return res.status(201).json({
+      success: true,
+      message: "PDF merged and saved successfully",
+      data: {
+        id: savedDocument._id,
+        originalName: savedDocument.originalName,
+        fileUrl: savedDocument.fileUrl,
+        publicId: savedDocument.publicId,
+        size: savedDocument.size,
+      },
+    });
   } catch (error) {
     console.error("Merge PDF Error:", error);
 
